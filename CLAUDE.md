@@ -40,34 +40,35 @@ draft only when asked, and keep it plain, not LLM-ish.
   `content/papers/*.local.md`.
 - Git pages on the VPS (stagit) use this site's look: `legacyPackages.<system>.stagitTheme` (`themes/stagit.nix`, palette via `themes/palette.nix`:
   CSS from the palette in config.toml, `static/img/mark.svg` as logo/favicon, the font); ~/nixos `modules/git.nix`
-  copies it next to the pages. A palette change reaches them after `nix flake update website` + deploy there.
+  copies it next to the pages. A palette change reaches them with the next `deploy-vps`.
 - Docs of ~/nixos on the VPS (ndg, `modules/docs.nix` there) use `legacyPackages.<system>.ndgTheme` (`themes/ndg.nix`):
   one CSS file passed with `ndg html -s`, mapping ndg's variables onto the palette, fonts embedded as base64.
 - Paper pages put the contents column on the left (`.doc.paper` in style.css).
 - Hosting: GitHub Pages, deployed by `.github/workflows/deploy.yml` (`nix flake check` first, then `nix build .#site` (`.#preview` until 2026-11-24, when the domain moved here),
-  `cp -rL result public`, upload-pages-artifact, deploy-pages). Repo must be public. `origin` is a bare repo on the VPS
-  (`git@vps.tail8acc21.ts.net:enricocinti.com.git`); GitHub gets every push through the VPS's mirror push
-  (`modules/git.nix` in ~/nixos), which triggers the workflow.
+  `cp -rL result public`, upload-pages-artifact, deploy-pages). The GitHub repo must be public.
+- Since 2026-12-02 this site lives in `~/nixos/website/` (brought in with `git subtree add`, history kept). On every
+  push of ~/nixos, the VPS's git-publish (`modules/git.nix`, `gitServer.repos.nixos.splits.website`) runs
+  `git subtree split --prefix=website` and pushes that history, fast-forward only, to
+  github.com/cintienrico-prog/enricocinti.com, which triggers the workflow. The old standalone repo
+  (`~/Projects/enricocinti.com`, `enricocinti.com.git` on the VPS) is an archive: never push to it.
 - With Actions deploys GitHub ignores `static/CNAME`: the custom domain is set in
   repo Settings → Pages (or `gh api -X PUT repos/cintienrico-prog/enricocinti.com/pages -f cname=www.enricocinti.com`).
 - Domain: stays at Namecheap for now (~$14.78/yr renewal). Moving to Cloudflare (~$9/yr) is optional, later.
-- VPS (netcup, under test from Nov 2026): `~/nixos` has this flake as input `website` and serves a tailnet-only
+- VPS (netcup, under test from Nov 2026): `~/nixos` has this flake as input `website` (`path:./website`, no
+  `nix flake update` needed) and serves a tailnet-only
   preview at `https://vps.<tailnet>:8444/` with Caddy (`modules/website.nix` there), built with
   `legacyPackages.<system>.mkSite "<preview URL>"`. `mkSite null` = `packages.site`. Keep `mkSite` exported.
   The public site moves to the VPS only if the VPS is kept; until then Google Sites stays live, and GitHub Pages
   is the fallback if the new site has to go public before that.
-- Kept as its own flake, not inside his system config. His config (`~/nixos`, jj + git)
-  only provides direnv/nix-direnv (`modules/direnv.nix`), `gh` (`modules/shell`), and lists
-  this repo in `modules/shell/dotfiles/projects.list` so `projects-sync`/`projects-save` cover it.
-  Note: `projects-save` pushes to `main`, which deploys.
+- Still its own flake (website/flake.nix + flake.lock), because the public split is built on its own by CI.
+  Workflow: edit here, `nix run` to preview, commit and push ~/nixos (jj; `nixos-save "…"`): that deploys the site.
 
 ## Machines
 
 - enrico-mba: M1 MacBook Air, nix-darwin, user `enricocinti`, rebuild with `rebuild-mba`. Currently the only machine available.
 - The Blade (NixOS, user `enrico`) is away for repair; set it up later with `sync`, `rebuild`, `projects-sync`, `direnv allow`.
 - Shell is nushell (bash as login shell). GitHub user: `cintienrico-prog`.
-- `projects-save [names…] -m "msg"` commits and syncs (fetch, forward/rebase, push); `projects-sync [names…]`
-  without committing. This repo is plain git, not jj.
+- The site is committed with the rest of ~/nixos (jj, colocated git).
 
 ## Prototype phase (ended 2026-11-24: DNS points to GitHub Pages, workflow builds `.#site`)
 
