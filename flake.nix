@@ -37,6 +37,27 @@
             installPhase = "install -Dm644 main.pdf $out/cv.pdf";
           };
 
+          # The site's typefaces, Geist Mono (text) and Geist Pixel Circle (big headings),
+          # by Vercel (SIL OFL), from the `geist` npm package, which ships them as woff2.
+          # Not copied into the repo: installed into static/fonts/ before zola runs
+          # (gitignored). To update: bump the version, set hash = "", build, paste the hash.
+          geistFonts = pkgs.runCommand "geist-web-fonts" {
+            src = pkgs.fetchurl {
+              url = "https://registry.npmjs.org/geist/-/geist-1.10.0.tgz";
+              hash = "sha256-mdhXqGwViitQm+q8Gc86L8BlJrr5FaOddgoqf4xFDVY=";
+            };
+          } ''
+            tar -xzf $src
+            mkdir -p $out
+            cp package/dist/fonts/geist-mono/GeistMono-{Regular,Bold,Italic}.woff2 \
+               package/dist/fonts/geist-pixel/GeistPixel-Circle.woff2 $out/
+            cp package/LICENSE.txt $out/OFL-geist.txt
+          '';
+          installFonts = ''
+            mkdir -p static/fonts/geist
+            install -m 0644 ${geistFonts}/* static/fonts/geist/
+          '';
+
           # The data the CV and the site share lives in MyCV's data/ folder (its README):
           # publications.bib, teaching.csv, supervision.csv. Copied into data/ before zola
           # runs (gitignored here).
@@ -96,6 +117,7 @@
             buildPhase = ''
               ${zolaEnv}
               cp ${cv}/cv.pdf static/cv.pdf
+              ${installFonts}
               ${installCvData}
               ${installPapers}
               zola build ${pkgs.lib.optionalString (baseUrl != null) "--base-url ${baseUrl}"} --output-dir $out
@@ -104,7 +126,7 @@
           };
         in
         {
-          inherit cv zolaEnv mkSite installCvData installPapers paperTex;
+          inherit cv zolaEnv mkSite installFonts installCvData installPapers paperTex;
           site = mkSite null;
           # Prototype on the default GitHub Pages URL, while the real domain
           # still points at Google Sites.
@@ -198,8 +220,10 @@
         default = {
           type = "app";
           program = toString (pkgs.writeShellScript "serve" ''
+            set -eu
             ${(build pkgs).zolaEnv}
             install -m 0644 ${(build pkgs).cv}/cv.pdf static/cv.pdf
+            ${(build pkgs).installFonts}
             ${(build pkgs).installCvData}
             ${(build pkgs).installPapers}
             exec ${pkgs.zola}/bin/zola serve --drafts

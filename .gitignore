@@ -3,6 +3,8 @@
 /result-*
 /.direnv
 /static/cv.pdf
+# Geist, from the npm package at build time (flake.nix, installFonts)
+/static/fonts/geist/
 /data/papers/
 /static/papers/
 # Papers tried locally before they are public (papers/README.md): never committed
