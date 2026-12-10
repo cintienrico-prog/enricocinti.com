@@ -65,7 +65,7 @@ draft only when asked, and keep it plain, not LLM-ish.
 
 ## Machines
 
-- enrico-mba: M1 MacBook Air, nix-darwin, user `enricocinti`, rebuild with `rebuild-mba`. Currently the only machine available.
+- enrico-mba: M1 MacBook Air, nix-darwin, user `enricocinti`, rebuild with `rebuild`. Currently the only machine available.
 - The Blade (NixOS, user `enrico`) is away for repair; set it up later with `sync`, `rebuild`, `projects-sync`, `direnv allow`.
 - Shell is nushell (bash as login shell). GitHub user: `cintienrico-prog`.
 - The site is committed with the rest of ~/nixos (jj, colocated git).
@@ -103,7 +103,7 @@ Done:
 
 To do, in order (steps 1–3, 5 and 6 done as of 2026-11-11: repo public, Pages on, github.io prototype deploying;
 content TODOs are Enrico's to fix):
-1. `rebuild-mba` (picks up `gh`); check `direnv version`, `gh --version`.
+1. `rebuild` (picks up `gh`); check `direnv version`, `gh --version`.
 2. `gh auth login` (GitHub.com, SSH protocol, browser login) — interactive, Enrico runs it.
 3. In this repo: `direnv allow`; `nix build .#site` (never tested on a real machine yet:
    the sandbox where it was written could not fetch nixpkgs); `zola serve` and look at it.
